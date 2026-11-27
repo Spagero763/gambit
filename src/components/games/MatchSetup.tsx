@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowLeft, Bot, Swords, Wallet, Loader2, ShieldCheck, Copy, Check, AlertTriangle, HelpCircle, Share2, Clock, Plus } from "lucide-react";
-import { addCashUrl, OPEN_IN_MINIPAY } from "@/lib/minipay";
+import { addCashUrl } from "@/lib/minipay";
+import { GetMiniPay } from "@/components/GetMiniPay";
 import Link from "next/link";
 import { StakeRules } from "./StakeRules";
 import { useAccount, useSwitchChain, useBalance, useReadContract } from "wagmi";
@@ -50,7 +51,7 @@ export function MatchSetup({
   const [joinId, setJoinId] = useState("");
   const [copied, setCopied] = useState(false);
   const { address, isConnected } = useAccount();
-  const { canSignIn, signIn: signInWallet } = useWalletAuth();
+  const { canSignIn } = useWalletAuth();
   const { switchChain } = useSwitchChain();
   const { createMatch, joinMatch, cancelMatch, step, error, matchId, ready, onActiveChain, reset, resume } = useStakeMatch();
   const [cancelling, setCancelling] = useState(false);
@@ -249,9 +250,10 @@ export function MatchSetup({
   // what stands between this player and staking, in order
   const gate = !isConnected ? (
     canSignIn ? (
-      <button onClick={signInWallet} className={buttonClass("primary", "lg", "w-full")}>
-        <Wallet className="h-4 w-4" /> Connect to play 1v1
-      </button>
+      <>
+        <GetMiniPay />
+        {joinId && <p className="mt-1 text-center text-[14px] text-ink-faint">Room #{joinId} is under Live now when Gambit opens in MiniPay.</p>}
+      </>
     ) : reach.failed ? (
       <WalletUnreachable onRetry={reach.retry} />
     ) : (
@@ -298,16 +300,6 @@ export function MatchSetup({
       <p className="mt-2 text-center text-[14px] text-ink-faint">
         First time with {token.symbol}, {wallet} asks twice: once to allow {token.symbol}, once to enter. After that it is a single tap.
       </p>
-    ) : null;
-
-  // someone who followed a shared link in another browser: MiniPay is where the money is
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const toMiniPay =
-    mounted && !reach.miniPay && !isConnected && OPEN_IN_MINIPAY ? (
-      <a href={OPEN_IN_MINIPAY} className={buttonClass("secondary", "lg", "mt-2 w-full")}>
-        Open in MiniPay
-      </a>
     ) : null;
 
   const joinDeadline = created ? Number((created as readonly unknown[])[4]) * 1000 : 0;
@@ -500,8 +492,6 @@ export function MatchSetup({
                     </button>
                   )}
                   {!busy && twoSteps}
-                  {toMiniPay}
-                  {toMiniPay && <p className="mt-2 text-center text-[14px] text-ink-faint">Room #{joinId} is under Live now when Gambit opens.</p>}
                 </div>
                 <button onClick={() => setJoinId("")} className="mx-auto mt-1 flex min-h-11 items-center px-3 text-[14px] font-semibold text-ink-faint">
                   Open my own room instead
@@ -640,7 +630,6 @@ export function MatchSetup({
                     </button>
                   )}
                   {!busy && twoSteps}
-                  {toMiniPay}
                 </div>
 
                 <div className="mt-3 flex items-center gap-2">

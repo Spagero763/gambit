@@ -58,6 +58,11 @@ export function addCashUrl(symbol: string) {
  */
 export const OPEN_IN_MINIPAY = process.env.NEXT_PUBLIC_MINIPAY_DEEPLINK?.trim() || "";
 
+// Money play lives in MiniPay. The deeplink opens Gambit there and invites an
+// install when MiniPay is missing; until we have it, MiniPay's own site, which
+// sends each phone to its store.
+export const GET_MINIPAY_URL = OPEN_IN_MINIPAY || "https://minipay.to/";
+
 /** Open the deposit screen (MiniPay) or fall back to a new tab elsewhere. */
 export function openDeposit() {
   if (typeof window !== "undefined") window.location.href = ADD_CASH_URL;

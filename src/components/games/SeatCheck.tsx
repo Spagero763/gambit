@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, ShieldCheck } from "lucide-react";
-import { useSignMessage } from "wagmi";
+import { useSendTransaction, useSignMessage } from "wagmi";
 import { hasToken, signIn } from "@/lib/profile";
-import { claimSession } from "@/lib/stakeProof";
+import { claimSession, freshProof } from "@/lib/stakeProof";
 import { supabase } from "@/lib/supabase";
+import { miniPayTx, useInMiniPay } from "@/lib/minipay";
+import { ACTIVE_CHAIN_ID } from "@/lib/wagmi";
 import { buttonClass } from "@/components/ui/Button";
 
 // unknown counts as live: better to ask once too often than to strand a seat
@@ -17,13 +19,23 @@ async function stillPlaying(matchId: bigint) {
 
 // A money board needs a session for this seat. The stake normally brings one;
 // only a phone with no stake on record (a reinstall, another device) is asked
-// to confirm with a signature, and only so the player doesn't lose their seat.
+// to confirm, and only so the player doesn't lose their seat. MiniPay apps may
+// not ask for a signature, so there the proof goes out in a zero-value
+// transaction to the player's own address; web wallets sign.
 // A match that is already over needs nothing from this phone.
 export function SeatCheck({ you, matchId }: { you: `0x${string}`; matchId: bigint }) {
   const [state, setState] = useState<"checking" | "ok" | "needed">("checking");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const { signMessageAsync } = useSignMessage();
+  const { sendTransactionAsync } = useSendTransaction();
+  const miniPay = useInMiniPay();
+
+  const confirm = async () => {
+    if (!miniPay) return void (await signIn(you, (a) => signMessageAsync({ message: a.message })));
+    const hash = await sendTransactionAsync({ to: you, value: BigInt(0), data: freshProof(you), chainId: ACTIVE_CHAIN_ID, ...miniPayTx() });
+    if (!(await claimSession(you, hash, ACTIVE_CHAIN_ID))) throw new Error("not confirmed");
+  };
 
   useEffect(() => {
     let live = true;
@@ -60,7 +72,9 @@ export function SeatCheck({ you, matchId }: { you: `0x${string}`; matchId: bigin
           <ShieldCheck className="h-5 w-5 text-teal" /> Confirm this seat is yours
         </p>
         <p className="mt-1.5 text-[16px] leading-snug text-ink-dim">
-          This phone doesn&apos;t have your stake on record, so moves can&apos;t be sent from it yet. One free confirmation fixes that. No money moves.
+          {miniPay
+            ? "This phone doesn't have your stake on record, so moves can't be sent from it yet. One confirmation in MiniPay fixes that, for a network fee of under a cent. None of your money moves."
+            : "This phone doesn't have your stake on record, so moves can't be sent from it yet. One free confirmation fixes that. No money moves."}
         </p>
         <button
           disabled={busy}
@@ -68,7 +82,7 @@ export function SeatCheck({ you, matchId }: { you: `0x${string}`; matchId: bigin
             setBusy(true);
             setErr(null);
             try {
-              await signIn(you, (a) => signMessageAsync({ message: a.message }));
+              await confirm();
               setState("ok");
             } catch {
               setErr("Not confirmed. Tap to try again.");

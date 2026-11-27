@@ -71,7 +71,7 @@ export function PushToggle() {
       </button>
       {disabled && (
         <p className="mt-1 text-[14px] text-ink-faint">
-          {miniPay ? "Alerts switch on after your first money match." : "Sign in first. Alerts are tied to your account."}
+          {miniPay ? "Alerts switch on after your first money match." : "Alerts work in Gambit inside MiniPay."}
         </p>
       )}
     </div>

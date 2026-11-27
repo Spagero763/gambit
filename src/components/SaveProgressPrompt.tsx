@@ -7,6 +7,7 @@ import { ShieldCheck, X } from "lucide-react";
 import { useAccount } from "wagmi";
 import { useProgress, levelInfo } from "@/lib/progress";
 import { useProfile } from "@/lib/profile";
+import { useInMiniPay } from "@/lib/minipay";
 
 const DISMISS_KEY = "gambit:saveprompt:dismissed";
 
@@ -20,6 +21,7 @@ export function SaveProgressPrompt() {
   const p = useProgress();
   const { isConnected } = useAccount();
   const { hasProfile, loading } = useProfile();
+  const miniPay = useInMiniPay();
   const [dismissed, setDismissed] = useState(true);
 
   useEffect(() => {
@@ -33,7 +35,10 @@ export function SaveProgressPrompt() {
   // worth saving once they've built something up, or as soon as they connect
   // a wallet (clear intent) without a profile yet
   const hasProgress = p.played >= 1 || p.xp >= 50 || p.streak >= 1;
-  const show = !dismissed && !loading && !hasProfile && (hasProgress || isConnected);
+  // Only for a returning web account with a wallet. In MiniPay the profile saves
+  // itself after the first money match (no signature allowed there), and the web
+  // has no sign-in any more, so there is nothing to send anyone else to.
+  const show = !dismissed && !loading && !hasProfile && isConnected && !miniPay && hasProgress;
 
   const close = () => {
     setDismissed(true);

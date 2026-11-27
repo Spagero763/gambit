@@ -7,6 +7,7 @@ import { PushToggle } from "@/components/PushToggle";
 import { useAccount } from "wagmi";
 import { useAuth } from "@/lib/auth";
 import { useWalletAuth } from "@/hooks/useWalletAuth";
+import { GET_MINIPAY_URL } from "@/lib/minipay";
 import { useSaveProfile } from "@/hooks/useSaveProfile";
 import { useWalletReach } from "@/hooks/useWalletReach";
 import { WalletUnreachable } from "@/components/WalletUnreachable";
@@ -45,7 +46,7 @@ export function Settings() {
   const [s, update] = useSettings();
   const { address, isConnected } = useAccount();
   const { logout, authenticated } = useAuth();
-  const { canSignIn, signIn: signInWallet } = useWalletAuth();
+  const { canSignIn } = useWalletAuth();
   const { hasProfile } = useProfile();
   const { mode: saveMode, save: saveProfile } = useSaveProfile();
   const reach = useWalletReach();
@@ -140,12 +141,12 @@ export function Settings() {
         <div className="mt-5 border-t border-line pt-4">
           {!isConnected || !address ? (
             canSignIn ? (
-              <button
-                onClick={signInWallet}
+              <a
+                href={GET_MINIPAY_URL}
                 className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-void-800 text-sm font-medium text-ink-dim transition-colors hover:text-ink"
               >
-                <Wallet className="h-4 w-4" /> Sign in to save your profile
-              </button>
+                <Wallet className="h-4 w-4" /> Open Gambit in MiniPay to save it
+              </a>
             ) : reach.failed ? (
               <WalletUnreachable onRetry={reach.retry} />
             ) : null

@@ -25,6 +25,7 @@ import { InfoLinks } from "@/components/InfoLinks";
 import { AnimatedNumber } from "@/components/motion/AnimatedNumber";
 import { PlayerCard } from "@/components/PlayerCard";
 import { RewardsBoard } from "@/components/RewardsBoard";
+import { GetMiniPay } from "@/components/GetMiniPay";
 import { symbolForToken, isRetiredToken } from "@/lib/tokens";
 import { ProgressCard } from "@/components/Daily";
 import { Achievements } from "@/components/Achievements";
@@ -104,7 +105,6 @@ function relTime(iso: string) {
 
 export function Profile() {
   const { address, isConnected } = useAccount();
-  const { login } = useAuth();
   // the stablecoin they actually hold the most of, not a hard-coded one
   const { preferred } = useStableBalances(address);
   const miniPay = useInMiniPay();
@@ -196,14 +196,9 @@ export function Profile() {
           ) : (
             <>
               <p className="mt-4 text-sm text-ink-dim">
-                Sign in to see your record, net winnings and match history. Email or Google works. A wallet is created for you.
+                Your record, winnings, rewards and match history live in Gambit inside MiniPay.
               </p>
-              <button
-                onClick={() => login()}
-                className="btn-primary mt-5 w-full rounded-xl py-3 text-sm shadow-glow"
-              >
-                Sign in
-              </button>
+              <GetMiniPay label="Open Gambit in MiniPay" className="mt-5" />
             </>
           )}
         </div>
@@ -363,7 +358,7 @@ function AccountLinks() {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<AccountView>("grid");
   const { address } = useAccount();
-  const { user, exportWallet, authenticated, login } = useAuth();
+  const { user, exportWallet, authenticated } = useAuth();
   const [settings, update] = useSettings();
   const { save: saveProfile } = useSaveProfile();
   const miniPay = useInMiniPay();
@@ -476,7 +471,7 @@ function AccountLinks() {
                         <p className="py-6 text-center text-[14px] text-ink-dim">
                           {authenticated
                             ? "You are using an external wallet, so you already hold your own key."
-                            : "Sign in first to manage your wallet."}
+                            : "Your wallet is in MiniPay."}
                         </p>
                       ))}
                   </motion.div>

@@ -95,13 +95,11 @@ export default function RootLayout({
         {/* Warm up the TLS handshake to the origins the app hard-depends on, so
             wallet auth, on-chain reads and data don't each pay full connection
             latency on first use, a real first-paint win on mobile data. */}
-        <link rel="preconnect" href="https://auth.privy.io" crossOrigin="anonymous" />
         {/* No WalletConnect preconnect: nothing here uses it, so warming that
             handshake cost a connection on every load and put a third-party origin
             on the network manifest for a service we never call. */}
         <link rel="preconnect" href="https://forno.celo.org" crossOrigin="anonymous" />
         {process.env.NEXT_PUBLIC_SUPABASE_URL && <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />}
-        <link rel="dns-prefetch" href="https://auth.privy.io" />
         <link rel="dns-prefetch" href="https://forno.celo.org" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED) }} />
       </head>

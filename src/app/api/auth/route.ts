@@ -17,7 +17,9 @@ const HASH = /^0x[0-9a-f]{64}$/;
  *  - a stake: { address, tx, chainId, secret }. The stake transaction was sent
  *    by this address to the escrow and ends its calldata with keccak256(secret).
  *    Only the phone that built it knows the secret. This is the MiniPay path,
- *    where apps may not ask for a signature.
+ *    where apps may not ask for a signature. A phone with no stake on record
+ *    (another device, a reinstall) sends the same proof in a zero-value
+ *    transaction to its own address instead.
  *  - a signature: { address, message, signature }, for web wallets and admin.
  */
 export async function POST(req: NextRequest) {
@@ -42,7 +44,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "That stake isn't on the network yet" }, { status: 409 });
       }
       const mark = keccak256(key as `0x${string}`).slice(2);
-      if (!t.ok || t.from !== addr || t.to !== escrow || !t.input.endsWith(mark)) {
+      if (!t.ok || t.from !== addr || (t.to !== escrow && t.to !== addr) || !t.input.endsWith(mark)) {
         return NextResponse.json({ error: "That stake doesn't prove this wallet" }, { status: 401 });
       }
       return NextResponse.json({ token: createToken(addr) });

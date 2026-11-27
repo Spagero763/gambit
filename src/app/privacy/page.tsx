@@ -37,9 +37,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-1 font-semibold text-ink">Sign in</h2>
           <p>
-            Sign in is handled by Privy. If you use email or a social account, Privy manages that credential and
-            creates your embedded wallet; we receive your wallet address, not your password. Inside MiniPay,
-            your MiniPay wallet connects directly and no email is involved.
+            Gambit runs inside MiniPay, where your MiniPay wallet connects directly and no email or password is
+            involved. The website no longer offers sign-in. Accounts created on the website before that, with
+            email or a social login, still open through Privy, which holds that credential and the embedded
+            wallet; we receive your wallet address, not your password.
           </p>
         </section>
 

@@ -9,7 +9,7 @@ import { useSettings, AVATAR_HEX } from "@/lib/settings";
 import { useProgress } from "@/lib/progress";
 import { rankForXp } from "@/lib/rank";
 import { displayName } from "@/lib/handle";
-import { useInMiniPay } from "@/lib/minipay";
+import { useInMiniPay, GET_MINIPAY_URL } from "@/lib/minipay";
 import { useStableBalances } from "@/hooks/useStableBalances";
 import { Avatar } from "@/components/Avatar";
 import { RankBadge } from "@/components/RankBadge";
@@ -28,7 +28,7 @@ import { WalletSheet } from "@/components/WalletSheet";
  *    long name truncates rather than pushing into the brand.
  */
 export function WalletPill() {
-  const { ready, authenticated, login } = useAuth();
+  const { ready, authenticated } = useAuth();
   const { address } = useAccount();
   const miniPay = useInMiniPay();
   const reach = useWalletReach();
@@ -96,13 +96,11 @@ export function WalletPill() {
     );
   }
 
+  // the web has no sign-in: money play is in MiniPay
   return (
-    <button
-      onClick={() => login()}
-      className="btn-primary flex h-11 items-center gap-2 rounded-full px-4 text-sm"
-    >
+    <a href={GET_MINIPAY_URL} className="btn-primary flex h-11 items-center gap-2 rounded-full px-4 text-sm">
       <Wallet className="h-4 w-4" />
-      Sign in
-    </button>
+      Get MiniPay
+    </a>
   );
 }

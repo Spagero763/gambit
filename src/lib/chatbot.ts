@@ -94,6 +94,13 @@ const ENTRIES: Entry[] = [
       "Share your invite link from your profile. Every time a friend who joined with it plays 1v1 for money, you get 1% of their entry, for as long as they keep playing. It is paid to your wallet daily once it reaches 0.10.",
   },
   {
+    id: "minipay",
+    q: "Where do I play for money?",
+    keywords: ["minipay", "download", "install", "website", "browser", "computer", "laptop", "desktop", "sign in", "login", "log in", "email"],
+    a: () =>
+      "Matches for money run inside MiniPay, a free stablecoin wallet. Get it from minipay.to, then open Gambit from MiniPay's mini apps and you are signed in straight away. Playing against the AI works anywhere for free.",
+  },
+  {
     id: "cashback",
     q: "What is cashback?",
     keywords: ["cashback", "cash back", "money back", "rebate"],

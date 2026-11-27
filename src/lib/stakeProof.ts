@@ -44,6 +44,17 @@ export function proofSuffix(address: string): `0x${string}` {
   return keccak256(p.secret);
 }
 
+/**
+ * For a phone with no stake on record: a fresh secret, whose hash goes out in a
+ * zero-value transaction to the player's own address. Returns the bytes to send;
+ * `claimSession` with the resulting hash then trades it for a session.
+ */
+export function freshProof(address: string): `0x${string}` {
+  const p = { secret: toHex(crypto.getRandomValues(new Uint8Array(32))) };
+  save(address, p);
+  return keccak256(p.secret);
+}
+
 /** Trade the latest stake for a session. Without a stake on record it does nothing. */
 export async function claimSession(address: string, tx?: `0x${string}`, chainId?: number): Promise<boolean> {
   const p = load(address);

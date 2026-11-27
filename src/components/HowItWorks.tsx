@@ -21,8 +21,8 @@ const FIRST_MINIPAY = {
 };
 const FIRST_WEB = {
   icon: Wallet,
-  title: "Sign in, get a wallet",
-  body: "Just your email. A wallet is made for you.",
+  title: "Get MiniPay",
+  body: "Free stablecoin wallet. Money matches run inside it.",
 };
 
 // Cashing out is MiniPay's own screen inside the Mini App, so pointing at a
@@ -33,11 +33,7 @@ const LAST_MINIPAY = {
   title: "Cash out anytime",
   body: "Withdraw from your MiniPay wallet whenever you like.",
 };
-const LAST_WEB = {
-  icon: ArrowDownToLine,
-  title: "Cash out anytime",
-  body: "Withdraw to any wallet from your profile.",
-};
+const LAST_WEB = LAST_MINIPAY;
 
 /** "How it works" button + modal. Manual only, the first-run tour is Onboarding. */
 export function HowItWorks() {
