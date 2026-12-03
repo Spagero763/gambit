@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Gambit",
@@ -64,9 +65,9 @@ export default function PrivacyPage() {
         <section>
           <h2 className="mb-1 font-semibold text-ink">Questions</h2>
           <p>
-            Ask anything or request deletion of your profile data by opening an issue at{" "}
-            <a className="text-teal underline" href="https://github.com/Spagero763/gambit/issues">
-              github.com/Spagero763/gambit/issues
+            Ask anything or request deletion of your profile data by emailing{" "}
+            <a className="break-all text-teal underline" href={SUPPORT_MAILTO}>
+              {SUPPORT_EMAIL}
             </a>
             .
           </p>

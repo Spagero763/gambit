@@ -4,6 +4,7 @@ import { Gamepad2, Coins, Trophy, Scale, ShieldCheck } from "lucide-react";
 import { GAMES } from "@/lib/games";
 import { BackLink } from "@/components/BackLink";
 import { ExternalA } from "@/components/ExternalA";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO, SUPPORT_WHATSAPP } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "How to Play | Gambit",
@@ -82,11 +83,12 @@ export default function HowToPlayPage() {
       </ul>
 
       <p className="mt-6 text-[14px] text-ink-faint">
-        Need a hand? Message us on{" "}
-        <ExternalA
-          className="text-teal underline decoration-teal/40 underline-offset-2"
-          href="https://wa.me/2348060158364?text=Hi%20Gambit%20support%2C%20I%20need%20help%20with"
-        >
+        Need a hand? Email{" "}
+        <a className="break-all text-teal underline decoration-teal/40 underline-offset-2" href={SUPPORT_MAILTO}>
+          {SUPPORT_EMAIL}
+        </a>{" "}
+        or message us on{" "}
+        <ExternalA className="text-teal underline decoration-teal/40 underline-offset-2" href={SUPPORT_WHATSAPP}>
           WhatsApp
         </ExternalA>
         . Also see{" "}

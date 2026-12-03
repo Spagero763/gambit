@@ -1,0 +1,32 @@
+name: uptime
+
+# Every ten minutes: the pages MiniPay opens, and /api/health (database and
+# relayer gas). A failed run emails the repo owner, so an outage is known in
+# minutes. MiniPay delists an app that is down for a day.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pages and health
+        run: |
+          fail=0
+          for path in / /play/whot /play/chess /api/health; do
+            code=000
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "https://www.bestgambit.live$path")
+              [ "$code" = "200" ] && break
+              sleep 20
+            done
+            echo "$code $path"
+            [ "$code" = "200" ] || fail=1
+          done
+          if [ "$fail" = "1" ]; then
+            curl -s --max-time 30 https://www.bestgambit.live/api/health || true
+            exit 1
+          fi

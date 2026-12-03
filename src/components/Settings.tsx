@@ -8,6 +8,7 @@ import { useAccount } from "wagmi";
 import { useAuth } from "@/lib/auth";
 import { useWalletAuth } from "@/hooks/useWalletAuth";
 import { GET_MINIPAY_URL } from "@/lib/minipay";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 import { useSaveProfile } from "@/hooks/useSaveProfile";
 import { useWalletReach } from "@/hooks/useWalletReach";
 import { WalletUnreachable } from "@/components/WalletUnreachable";
@@ -16,7 +17,6 @@ import { useProfile } from "@/lib/profile";
 import { Avatar } from "@/components/Avatar";
 import { play } from "@/lib/sfx";
 import { cn } from "@/lib/cn";
-import { ExternalA } from "@/components/ExternalA";
 
 /** Read a file, centre-crop and downscale to a 160px square JPEG data URL. */
 function fileToAvatar(file: File): Promise<string> {
@@ -240,19 +240,20 @@ export function Settings() {
         <p className="mt-1 text-[14px] text-ink-faint">Music by Kevin MacLeod (incompetech.com) · CC BY 4.0</p>
       </div>
 
-      {/* support, a real human answers on WhatsApp; required to be reachable in-app */}
-      <ExternalA
-        href="https://wa.me/2348060158364?text=Hi%20Gambit%20support%2C%20I%20need%20help%20with"
+      {/* support, required to be reachable in-app; the address shows in full so it can be copied */}
+      <a
+        href={SUPPORT_MAILTO}
         className="mt-6 flex items-center gap-3 rounded-2xl border border-teal/30 bg-teal/[0.06] p-4 transition-colors hover:border-teal/50"
       >
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal/15 text-teal">
           <LifeBuoy className="h-4 w-4" />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-ink">Need help? Message us on WhatsApp</span>
-          <span className="block text-[14px] text-ink-faint">Payment issues, stuck games, anything. A real person replies fast.</span>
+          <span className="block text-sm font-medium text-ink">Need help? Email us</span>
+          <span className="block select-all break-all text-[14px] text-teal">{SUPPORT_EMAIL}</span>
+          <span className="block text-[14px] text-ink-faint">Payment issues, stuck games, anything. A real person replies.</span>
         </span>
-      </ExternalA>
+      </a>
 
       {/* your wallet is YOURS, key export (embedded wallets only) */}
       <ExportWallet />

@@ -94,9 +94,16 @@ const ENTRIES: Entry[] = [
       "Share your invite link from your profile. Every time a friend who joined with it plays 1v1 for money, you get 1% of their entry, for as long as they keep playing. It is paid to your wallet daily once it reaches 0.10.",
   },
   {
+    id: "support",
+    q: "How do I contact support?",
+    keywords: ["support", "help me", "contact", "complain", "complaint", "problem", "issue", "report", "email", "human", "agent"],
+    a: () =>
+      "Email us at afolabispagero71@gmail.com and a real person will reply. You can also message us on WhatsApp from Help & info on your profile. Please write to us, not to MiniPay: Gambit runs its own support.",
+  },
+  {
     id: "minipay",
     q: "Where do I play for money?",
-    keywords: ["minipay", "download", "install", "website", "browser", "computer", "laptop", "desktop", "sign in", "login", "log in", "email"],
+    keywords: ["minipay", "download", "install", "website", "browser", "computer", "laptop", "desktop", "sign in", "login", "log in"],
     a: () =>
       "Matches for money run inside MiniPay, a free stablecoin wallet. Get it from minipay.to, then open Gambit from MiniPay's mini apps and you are signed in straight away. Playing against the AI works anywhere for free.",
   },
@@ -133,7 +140,7 @@ const ENTRIES: Entry[] = [
     q: "My match got stuck or I was not paid",
     keywords: ["stuck", "lost money", "not paid", "didnt receive", "missing", "help", "problem", "error", "wrong"],
     a: () =>
-      "If a match ever gets stuck, your stake is safe in escrow and you can reclaim it from the result screen. If something still looks off, message us on X at gambitcelo and we will sort it.",
+      "If a match ever gets stuck, your stake is safe in escrow and you can reclaim it from the result screen. If something still looks off, email afolabispagero71@gmail.com with the room number and we will sort it.",
   },
 ];
 
@@ -147,7 +154,7 @@ export const SUGGESTIONS = [
 ];
 
 const FALLBACK =
-  "Good question. Here are the things I can help with, tap one or ask me another way. For anything else, reach us on X at gambitcelo.";
+  "Good question. Here are the things I can help with, tap one or ask me another way. For anything else, email afolabispagero71@gmail.com.";
 
 // Conversation, not questions. New users open with "hi" far more than a real
 // question, so we greet warmly and point them at what to ask, instead of the

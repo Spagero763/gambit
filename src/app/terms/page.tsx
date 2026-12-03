@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BackLink } from "@/components/BackLink";
+import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "Terms of Service | Gambit",
@@ -33,7 +34,11 @@ export default function TermsPage() {
             Gambit is built and operated by Spagero, an independent developer in Nigeria. It is not operated,
             endorsed or backed by Opera or MiniPay. Gambit may be listed inside the MiniPay Mini App directory,
             but that is distribution only. Your agreement here is with Gambit, and questions, refunds or disputes
-            should come to us, not to Opera or MiniPay.
+            should come to us, not to Opera or MiniPay: email{" "}
+            <a className="break-all text-teal underline" href={SUPPORT_MAILTO}>
+              {SUPPORT_EMAIL}
+            </a>
+            .
           </p>
         </section>
 
@@ -98,9 +103,9 @@ export default function TermsPage() {
           <h2 className="mb-1 font-semibold text-ink">Changes</h2>
           <p>
             We may update these terms as the product grows. The latest version always lives on this page.
-            Questions or problems: open an issue at{" "}
-            <a className="text-teal underline" href="https://github.com/Spagero763/gambit/issues">
-              github.com/Spagero763/gambit/issues
+            Questions or problems: email{" "}
+            <a className="break-all text-teal underline" href={SUPPORT_MAILTO}>
+              {SUPPORT_EMAIL}
             </a>
             .
           </p>
