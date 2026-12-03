@@ -311,8 +311,8 @@ export function MatchSetup({
     </p>
   );
 
-  // The first entry in a coin needs the escrow allowed to take it, which is a
-  // second wallet prompt. It happens once per coin; say so before it appears.
+  // Every entry first allows the escrow to take exactly that amount, a second
+  // wallet prompt (no unlimited approvals in MiniPay); say so before it appears.
   const escrow = ESCROW_ADDRESS[ACTIVE_CHAIN_ID];
   const { data: allowance } = useReadContract({
     address: token.address,
@@ -322,12 +322,12 @@ export function MatchSetup({
     chainId: ACTIVE_CHAIN_ID,
     query: { enabled: !!address && !!escrow },
   });
-  const firstTime = validStake && allowance !== undefined && (allowance as bigint) < parseUnits(stake.toString(), token.decimals);
+  const firstTime = validStake && allowance !== undefined && (allowance as bigint) !== parseUnits(stake.toString(), token.decimals);
   const wallet = reach.miniPay ? "MiniPay" : "your wallet";
   const twoSteps =
     firstTime && !gate && !short ? (
       <p className="mt-2 text-center text-[14px] text-ink-faint">
-        First time with {token.symbol}, {wallet} asks twice: once to allow {token.symbol}, once to enter. After that it is a single tap.
+        {wallet} asks twice: first to allow exactly {stake.toFixed(2)} {token.symbol}, then to enter.
       </p>
     ) : null;
 

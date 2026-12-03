@@ -23,7 +23,7 @@ export function friendlyError(e: unknown, fallback = "Something went wrong. Plea
     s.includes("user denied") ||
     s.includes("rejected the request")
   )
-    return "You cancelled in your wallet, so nothing was sent.";
+    return "Not sent, and nothing was charged. Please try again.";
   if (chain(e, (x) => x.name === "InsufficientFundsError"))
     return inMiniPay()
       ? "Not enough balance for the network fee. Add cash in MiniPay and try again."

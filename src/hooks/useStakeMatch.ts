@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { parseUnits, formatUnits, maxUint256 } from "viem";
+import { parseUnits, formatUnits } from "viem";
 import {
   useAccount,
   usePublicClient,
@@ -75,17 +75,17 @@ export function useStakeMatch() {
         functionName: "allowance",
         args: [address, escrow],
       })) as bigint;
-      if (allowance < amount) {
+      // Exactly this entry, never more: MiniPay does not allow unlimited
+      // approvals. The escrow pulls the whole amount when the match is made, so
+      // nothing is left approved afterwards, and an older, larger approval is
+      // brought down to this entry instead of being used.
+      if (allowance !== amount) {
         setStep("approving");
-        // approve a max allowance once, not the exact stake every time, the
-        // escrow consumes the whole allowance per match, so an exact approval
-        // forces a fresh approve tx on every match. Approving max means repeat
-        // players skip the approval step entirely (one less gas tx per match).
         const hash = await writeContractAsync({
           address: tokenAddress,
           abi: ERC20_ABI,
           functionName: "approve",
-          args: [escrow, maxUint256],
+          args: [escrow, amount],
           ...miniPayTx(),
         });
         const receipt = await publicClient.waitForTransactionReceipt({ hash });
