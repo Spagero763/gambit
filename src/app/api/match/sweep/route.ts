@@ -7,6 +7,9 @@ import {
   relayerConfigured,
 } from "@/lib/server/settle";
 import { ACTIVE_CHAIN_ID } from "@/lib/wagmi";
+import { formatUnits } from "viem";
+import { notify } from "@/lib/server/push";
+import { decimalsForToken, symbolForToken } from "@/lib/tokens";
 
 export const runtime = "nodejs";
 
@@ -78,6 +81,13 @@ async function sweep(_req: NextRequest) {
         }
         const tx = await cancelOnChain(BigInt(id), chainId);
         refunded.push({ id, tx });
+        // so an empty room never reads as lost money
+        const amount = formatUnits(m.stake, decimalsForToken(m.token));
+        void notify([m.creator], {
+          title: "Your entry is back",
+          body: `Nobody joined room #${id} in time, so your ${Number(amount).toFixed(2)} ${symbolForToken(m.token)} went back to your wallet.`,
+          url: "/",
+        });
       } catch (e: any) {
         // One bad match must not stop the rest. A revert usually means somebody
         // else cancelled it first, which is a perfectly good outcome.

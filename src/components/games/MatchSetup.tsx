@@ -213,15 +213,43 @@ export function MatchSetup({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [joinId, room?.creator, room?.status, me, matchId, busy]);
-  // cancelled or paid out on-chain: there is nothing left to wait in
+  // Cancelled or paid out on-chain: there is nothing left to wait in. A room
+  // nobody joined is refunded by the server once its window closes, and the
+  // player is told so, or the money looks like it vanished.
+  const selfCancel = useRef(false);
+  const [notice, setNotice] = useState<string | null>(null);
   useEffect(() => {
     if (matchId === null || !created) return;
     const status = Number((created as readonly unknown[])[9]);
     if (status === 3 || status === 4) {
+      if (status === 4 && !selfCancel.current) {
+        setNotice(`Nobody joined room #${matchId} in time, so your ${stake.toFixed(2)} ${token.symbol} went back to your wallet. Nothing was lost.`);
+      }
+      selfCancel.current = false;
       gone.current.add(matchId.toString());
       reset();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [created, matchId, reset]);
+
+  // the window closed with nobody in: ask for the refund now rather than waiting
+  // for someone to open the lobby, and keep asking until it lands
+  const roomDeadline = created ? Number((created as readonly unknown[])[4]) * 1000 : 0;
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    setExpired(false);
+    if (matchId === null || !roomDeadline) return;
+    const wait = roomDeadline - Date.now();
+    const t = setTimeout(() => setExpired(true), Math.max(0, wait) + 1500);
+    return () => clearTimeout(t);
+  }, [matchId, roomDeadline]);
+  useEffect(() => {
+    if (!expired || matchId === null) return;
+    const ask = () => void fetch("/api/match/sweep").catch(() => {});
+    ask();
+    const t = setInterval(ask, 30000);
+    return () => clearInterval(t);
+  }, [expired, matchId]);
 
   const join = async () => {
     if (!joinId) return;
@@ -237,6 +265,7 @@ export function MatchSetup({
   };
 
   const create = async () => {
+    setNotice(null);
     const id = await createMatch(stake, GAME_TYPE[game.slug] ?? 0, 2, token);
     if (id !== null && address) {
       try {
@@ -394,6 +423,15 @@ export function MatchSetup({
         ) : (
           <div key="staked" className="enter mt-5">
             <StakeRules game={game} open={rulesOpen} onClose={() => setRulesOpen(false)} />
+            {notice && !matchId && (
+              <div role="status" className="mb-4 flex items-start gap-3 rounded-[20px] border border-teal/30 bg-teal/[0.08] p-4">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
+                <p className="flex-1 text-[14px] text-ink">{notice}</p>
+                <button onClick={() => setNotice(null)} aria-label="Dismiss" className="-m-3 grid h-11 w-11 shrink-0 place-items-center text-ink-faint">
+                  ×
+                </button>
+              </div>
+            )}
 
             {matchId ? (
               // room created: share it, count down the join window, or refund
@@ -408,7 +446,12 @@ export function MatchSetup({
                   </>
                 ) : (
                   <>
-                    <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-ink-faint">Your room is open</p>
+                    {expired && (
+                      <p role="status" className="mb-3 rounded-[16px] border border-amber/30 bg-amber/[0.08] px-3 py-2.5 text-[14px] text-ink">
+                        Nobody joined in time. Sending your {stake.toFixed(2)} {token.symbol} back to your wallet…
+                      </p>
+                    )}
+                    <p className="text-[14px] font-bold uppercase tracking-[0.08em] text-ink-faint">{expired ? "Room closed" : "Your room is open"}</p>
                     <p className="nums display mt-1 text-[34px] font-extrabold text-ink">
                       {stake.toFixed(2)} <span className="text-[18px] text-ink-dim">{token.symbol}</span>
                     </p>
@@ -416,6 +459,7 @@ export function MatchSetup({
                       Winner takes <span className="text-glow font-bold">{payout.toFixed(2)} {token.symbol}</span>
                     </p>
                     {joinDeadline > 0 && <Countdown until={joinDeadline} />}
+                    {!expired && (
                     <ShareButton
                       text={`I just put ${stake} ${token.symbol} on ${game.name}. Think you can beat me? Tap my link and join.`}
                       url={`${typeof window !== "undefined" ? window.location.origin : "https://www.bestgambit.live"}/play/${game.slug}?room=${matchId.toString()}&stake=${stake}&token=${token.address}`}
@@ -423,6 +467,7 @@ export function MatchSetup({
                     >
                       <Share2 className="h-4 w-4" /> Challenge a friend
                     </ShareButton>
+                    )}
                     <button
                       onClick={() => {
                         navigator.clipboard?.writeText(matchId.toString());
@@ -434,14 +479,18 @@ export function MatchSetup({
                       Room #{matchId.toString()}
                       {copied ? <Check className="h-4 w-4 text-teal" /> : <Copy className="h-4 w-4 text-ink-faint" />}
                     </button>
-                    <p className="mt-1 flex items-center justify-center gap-1.5 text-[14px] text-ink-faint">
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Waiting for someone to join
-                    </p>
+                    {!expired && (
+                      <p className="mt-1 flex items-center justify-center gap-1.5 text-[14px] text-ink-faint">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" /> Waiting for someone to join
+                      </p>
+                    )}
                     <button
                       onClick={async () => {
                         if (!matchId) return;
                         setCancelling(true);
+                        selfCancel.current = true;
                         const ok = await cancelMatch(matchId);
+                        if (!ok) selfCancel.current = false;
                         setCancelling(false);
                         if (ok) {
                           gone.current.add(matchId.toString());
